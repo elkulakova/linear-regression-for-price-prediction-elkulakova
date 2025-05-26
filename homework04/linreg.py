@@ -10,6 +10,7 @@ class GDRegressor:
     """
     Модель, использующая алгоритм линейной регрессии
     """
+
     def __init__(self, alpha=0.001, n_iter=100, progress=True):
         self.alpha = alpha
         self.n_iter = n_iter
