@@ -56,6 +56,7 @@ class GDRegressor:
         X_test = np.array(X_test).reshape(-1, 1)  # нормализовывать тут
         return X_test.dot(self.coef_.reshape(-1, 1)) + self.intercept_
 
+
 def z_scaler(feature):
     """
     Проводит стандартизацию для X.
