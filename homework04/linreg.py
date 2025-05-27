@@ -54,8 +54,7 @@ class GDRegressor:
         Считает предсказание, подставив в линейную модель найденные коэффициенты.
         """
         X_test = np.array(X_test).reshape(-1, 1)  # нормализовывать тут
-        return (self.coef_ * X_test) + self.intercept_
-
+        return X_test.dot(self.coef_.reshape(-1, 1)) + self.intercept_
 
 def z_scaler(feature):
     """
@@ -103,14 +102,14 @@ def find_optimal_params(X, y):
     Лучшие - это те, при которых на тестовой выборке R^2 ≥ 0.49, RMSE ≤ 6.45.
     """
     alpha_range = [0.1, 0.05, 0.01, 0.005, 0.001, 0.0005, 0.0001, 0.00005, 0.00001]
-    iter_range = [100, 500, 1000, 1500, 2000, 2500, 11000]
+    iter_range = range(500, 20500, 500)
 
-    x_train, x_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+    x_train, x_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=18)
 
     linreg = GDRegressor()
     y_pred = linreg.fit(x_train, y_train).predict(x_test)
-    r2_best = r_squared(y_pred, y_test)
-    rmse_val_best = rmse(y_pred, y_test)
+    r2_best = r_squared(y_test, y_pred)
+    rmse_val_best = rmse(y_test, y_pred)
 
     max_iter, alpha = linreg.n_iter, linreg.alpha
 
@@ -118,10 +117,11 @@ def find_optimal_params(X, y):
         for a in alpha_range:
             linreg = GDRegressor(alpha=a, n_iter=i)
             y_pred = linreg.fit(x_train, y_train).predict(x_test)
-            r2 = r_squared(y_pred, y_test)
-            rmse_val = rmse(y_pred, y_test)
+            r2 = r_squared(y_test, y_pred)
+            rmse_val = rmse(y_test, y_pred)
 
             if r2 >= r2_best and rmse_val <= rmse_val_best:
-                r2_best, rmse_val_best = r2, rmse_val
-                max_iter, alpha = i, a
+                if r2 >= 0.49 and rmse_val <= 6.45:
+                    r2_best, rmse_val_best = r2, rmse_val
+                    max_iter, alpha = i, a
     return max_iter, alpha
